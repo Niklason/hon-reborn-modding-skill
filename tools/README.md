@@ -19,7 +19,9 @@ You don't need to run these yourself: ask Claude "get the checker tools" and it 
 | `selftest.py` | Runs 26 tests (a good test mod plus broken versions of it) and proves every honcheck rule actually fires. Run it once after download and after any change to the checker. |
 | `game_lua_globals.txt` | The Lua functions and tables the game has in a match. Lets the Lua check spot misspelled game functions. |
 
-Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd built in). Optional: `luac5.1` (Lua syntax) and [lua-language-server](https://github.com/LuaLS/lua-language-server/releases) (Lua diagnostics). The checker's last line says which it found.
+Optional, for the Lua checks: `luac` 5.1 and [lua-language-server](https://github.com/LuaLS/lua-language-server/releases) (Linux x64 build, unpacked into `tools/luals/`, is found automatically). Claude offers to fetch them from their official sources; without them everything else still works.
+
+Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd built in). The checker's last line says which Lua tools it found.
 
 ## Commands (Claude runs these, you don't need to)
 1. Build the cache. The `--extra` files are the ones the selftest uses (one `--extra` per file); `--mod` adds stock files a NEW mod edits:
@@ -30,7 +32,7 @@ Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd
    ```
    python3 selftest.py
    ```
-   Expect `26 of 26 self-tests passed`.
+   Expect `26 of 26 self-tests passed`. Without `luac 5.1` / `lua-language-server` the 4 Lua tests are **skipped** (`22 of 22 self-tests passed, 4 skipped`): the tools still work, only the Lua checks are off.
 3. Check a mod:
    ```
    python3 honcheck.py New_v1.0.honmod --mods "<game>/extensions/mods" --settings "<game>/startup_settings.json"

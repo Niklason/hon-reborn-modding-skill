@@ -54,7 +54,7 @@ Plenty, if it runs in the game client. Here's how sure we are, from real mods bu
 - Two folders you allow Claude to use: your game folder and your Documents\Juvio folder (read-only). Nothing else.
 
 **Highly recommended**
-- **Checker tools** (in this repo's `tools/` folder, plain Python, no .exe). These are scripts **your Claude runs, not you**: the skill explains them to Claude, and all it needs is the folder access from setup. **They need Python 3**: Claude usually has it on its side already; if not, it tells you how to install it ([tools/README.md](tools/README.md)). Say "get the checker tools" and Claude downloads them, proves they work with a 26-step selftest and runs them on every build. They simulate the mod manager's Apply with all your ticked mods and catch broken finds, missing files, misspelled names and model mistakes before you ever start the game, and they separate the game's own log noise from real new errors.
+- **Checker tools** (in this repo's `tools/` folder, plain Python, no .exe). These are scripts **your Claude runs, not you**: the skill explains them to Claude, and all it needs is the folder access from setup. **They need Python 3**: Claude usually has it on its side already; if not, it tells you how to install it ([tools/README.md](tools/README.md)). Say "get the checker tools" and Claude downloads them, proves they work with a selftest and runs them on every build. They simulate the mod manager's Apply with all your ticked mods and catch broken finds, missing files, misspelled names and model mistakes before you ever start the game, and they separate the game's own log noise from real new errors.
 - **lua-lsp plugin** (made by Anthropic) from Claude's plugin directory: catches Lua typos, wrong arguments and broken code before you test.
 
 **Optional**
@@ -174,7 +174,7 @@ Read it, offer it to me as a skill I can save, then follow it right here in this
 - สองโฟลเดอร์ที่อนุญาตให้ Claude ใช้: โฟลเดอร์เกม และโฟลเดอร์ Documents\Juvio (อ่านอย่างเดียว) ไม่มีอย่างอื่น
 
 **แนะนำอย่างยิ่ง**
-- **เครื่องมือตรวจม็อด** (ในโฟลเดอร์ `tools/` ของ repo นี้ เป็น Python ล้วน ไม่มี .exe) เป็นสคริปต์ที่ **Claude ของคุณรันเอง ไม่ใช่คุณ**: สกิลอธิบายให้ Claude รู้ และต้องการแค่สิทธิ์เข้าถึงโฟลเดอร์ที่ให้ไว้ตอนตั้งค่า **ต้องใช้ Python 3**: ปกติ Claude มีอยู่แล้วฝั่งของมัน ถ้าไม่มี มันจะบอกวิธีติดตั้ง ([tools/README.md](tools/README.md)) พิมพ์ว่า "get the checker tools" แล้ว Claude จะดาวน์โหลดให้ พิสูจน์ว่าใช้งานได้ด้วยการทดสอบตัวเอง 26 ขั้น และใช้ตรวจทุกครั้งที่สร้างม็อด มันจำลองการกด Apply ของ mod manager กับม็อดทั้งหมดที่คุณติ๊กไว้ จับ find ที่พัง ไฟล์ที่หายไป ชื่อที่สะกดผิด และข้อผิดพลาดในโมเดล ก่อนคุณเปิดเกม และแยก error ปกติของเกมออกจาก error ใหม่จริง ๆ
+- **เครื่องมือตรวจม็อด** (ในโฟลเดอร์ `tools/` ของ repo นี้ เป็น Python ล้วน ไม่มี .exe) เป็นสคริปต์ที่ **Claude ของคุณรันเอง ไม่ใช่คุณ**: สกิลอธิบายให้ Claude รู้ และต้องการแค่สิทธิ์เข้าถึงโฟลเดอร์ที่ให้ไว้ตอนตั้งค่า **ต้องใช้ Python 3**: ปกติ Claude มีอยู่แล้วฝั่งของมัน ถ้าไม่มี มันจะบอกวิธีติดตั้ง ([tools/README.md](tools/README.md)) พิมพ์ว่า "get the checker tools" แล้ว Claude จะดาวน์โหลดให้ พิสูจน์ว่าใช้งานได้ด้วยการทดสอบตัวเอง และใช้ตรวจทุกครั้งที่สร้างม็อด มันจำลองการกด Apply ของ mod manager กับม็อดทั้งหมดที่คุณติ๊กไว้ จับ find ที่พัง ไฟล์ที่หายไป ชื่อที่สะกดผิด และข้อผิดพลาดในโมเดล ก่อนคุณเปิดเกม และแยก error ปกติของเกมออกจาก error ใหม่จริง ๆ
 - **ปลั๊กอิน lua-lsp** (สร้างโดย Anthropic) จากหน้ารวมปลั๊กอินของ Claude: จับคำพิมพ์ผิด ค่าที่ส่งผิด และโค้ดที่พังใน Lua ก่อนคุณทดสอบ
 
 **ไม่บังคับ**

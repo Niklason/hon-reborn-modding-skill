@@ -3,7 +3,7 @@
 Builds a good test mod, checks that it PASSES, then breaks it one way at a time and checks that the matching
 message appears. Usage: python3 selftest.py --cache gamecache.zip --globals game_lua_globals.txt [--mods dir]
 """
-import os, subprocess, sys, tempfile, zipfile
+import os, shutil, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STOCK_LUA = 'ui/scripts/game/minimap.lua'      # stock Lua file (build the cache with --extra, see README)
@@ -88,6 +88,13 @@ def main():
         if o.get('--settings'):
             opts += ['--settings', o['--settings']]
     tmp = tempfile.mkdtemp(prefix='honcheck_selftest_')
+    # The Lua checks need luac 5.1 and lua-language-server (found the same way honcheck finds them).
+    # Without them those cases can't fire, so they are SKIPPED, not failed.
+    has_luac = bool(shutil.which('luac5.1') or shutil.which('luac'))
+    bundled = os.path.join(HERE, 'luals', 'bin', 'lua-language-server')
+    has_luals = bool(shutil.which('lua-language-server') or (os.name != 'nt' and os.path.exists(bundled)))
+    needs = {'Lua syntax error in the mod': has_luac, 'Lua syntax error made by an edit': has_luac,
+             'misspelled game function': has_luals, 'wrong argument count': has_luals}
     cases = [
         ('good mod passes', {}, None, 0, 'PASS'),
         ('file in the mod that no copyfile installs', {'files': {'extra/forgotten.effect': GOOD_EFFECT}}, None, 1,
@@ -145,7 +152,12 @@ def main():
          "pcall(Set, 'hctest_var', '1')\n"}}, None, 0, '0 warnings'),
     ]
     bad = 0
+    skipped = []
     for title, kw, _, want_rc, want in cases:
+        if not needs.get(title, True):
+            skipped.append(title)
+            print('skip  %s (needs %s)' % (title, 'luac 5.1' if 'syntax' in title else 'lua-language-server'))
+            continue
         p = os.path.join(tmp, 'HoncheckTest_v1.0.honmod')
         build(p, **kw)
         rc, out = run(p, opts)
@@ -165,8 +177,11 @@ def main():
     print('%s  version diff shows a removed persistent="1"' % ('ok  ' if ok else 'MISS'))
     if not ok:
         print('      ' + out[:800].replace('\n', '\n      '))
-    total = len(cases) + 1
+    total = len(cases) + 1 - len(skipped)
     print('\n%d of %d self-tests passed' % (total - bad, total))
+    if skipped:
+        print('%d skipped: Lua checks need %s. Everything else is checked; Lua is then only checked where those tools exist.'
+              % (len(skipped), ' and '.join(x for x, has in (('luac 5.1', has_luac), ('lua-language-server', has_luals)) if not has)))
     sys.exit(1 if bad else 0)
 
 

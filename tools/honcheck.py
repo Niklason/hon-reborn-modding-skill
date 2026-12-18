@@ -787,7 +787,7 @@ def main():
         print(__doc__); sys.exit(2)
     luac = opts.get('luac') or shutil.which('luac5.1') or shutil.which('luac')
     luals = opts.get('luals') or shutil.which('lua-language-server')
-    if not luals and os.name != 'nt':   # bundled copy: tools/luals (LuaLS 3.19.2, Linux x64; cannot run on Windows)
+    if not luals and os.name != 'nt':   # optional local copy in tools/luals (Linux x64 build of lua-language-server)
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luals', 'bin', 'lua-language-server')
         if os.path.isfile(here) and os.access(here, os.X_OK):
             luals = here
