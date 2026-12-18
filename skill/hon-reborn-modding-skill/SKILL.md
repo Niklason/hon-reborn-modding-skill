@@ -5,12 +5,12 @@ description: Use when building, fixing or debugging Heroes of Newerth Reborn .ho
 
 # HoN Reborn modding skill
 
-Skill version: **1.0**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
+Skill version: **1.0.1**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
 
 ## Updates
 At most once a day (save the date as `last_update_check` in `settings.json`), fetch this skill's latest version from
 `https://raw.githubusercontent.com/Niklason/hon-reborn-modding-skill/main/skill/hon-reborn-modding-skill/SKILL.md`
-and compare its "Skill version". If it's newer, say so in one line at the end of a reply and offer the new version as a skill they can save (it replaces this one). Never interrupt the work for it.
+and compare its "Skill version" as a version number, part by part (1.0.1 is newer than 1.0, 1.10 is newer than 1.9). If it's newer, say so in one line at the end of a reply and offer the new version as a skill they can save (it replaces this one). Never interrupt the work for it.
 
 ## First use: "Before we start" (do this before anything else)
 Look for the saved setup first: `<game folder>\hon-modding\settings.json`. If it exists and its folders are connected, skip to the rules. Otherwise start with this welcome, in the person's language, as one message with short headings. Don't ask anything yet.
