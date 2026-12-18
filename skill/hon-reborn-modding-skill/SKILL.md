@@ -5,7 +5,7 @@ description: Use when building, fixing or debugging Heroes of Newerth Reborn .ho
 
 # HoN Reborn modding skill
 
-Skill version: **1.0.1**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
+Skill version: **1.0.2**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
 
 ## Updates
 At most once a day (save the date as `last_update_check` in `settings.json`), fetch this skill's latest version from
@@ -54,12 +54,12 @@ If no folder tools exist in this session (plain chat), say once that the full wo
 Optional, highly recommended. Repo: https://github.com/Niklason/hon-reborn-modding-skill (folder `tools/`).
 
 **Getting them** (when the person asks, e.g. "get the checker tools"):
-1. Download every file in the repo's `tools/` folder (`honcheck.py`, `make_gamecache.py`, `logerrors.py`, `selftest.py`, `game_lua_globals.txt`, `README.md`) into `<game>\hon-modding\tools\`. Get them only from that repo, nowhere else. Never download or run an .exe.
+1. Download every file in the repo's `tools/` folder (`honcheck.py`, `make_gamecache.py`, `logerrors.py`, `selftest.py`, `luac_p.c`, `game_lua_globals.txt`, `README.md`) into `<game>\hon-modding\tools\`. Get them only from that repo, nowhere else. Never download or run an .exe.
 2. **Python 3 is required.** Find where it runs: the shell on their computer if it has `python3` with `zstandard` (install it with pip if missing), otherwise Claude's own workspace with the needed files brought over. If neither has Python, tell them plainly that the tools need it and how to get it: install Python 3 from python.org/downloads, tick **Add python.exe to PATH**, then `pip install zstandard` (not needed on Python 3.14+). Never ask them to run other commands unless they want to.
 3. Build the cache with the selftest's extra files, then run `selftest.py`. Call the tools installed only when every test that ran passed (`N of N self-tests passed`, no `MISS`). Save `"tools": "installed"` in settings.json.
    - **Lua tests skipped** (e.g. `22 of 22 ... 4 skipped`) means `luac 5.1` and/or `lua-language-server` aren't in that shell. The tools are installed, but their Lua checks are off, and that matters: almost every HoN mod's logic is Lua, and one Lua mistake breaks the whole script or makes a feature silently do nothing, which otherwise only shows up after a full test round in the game. `luac` catches syntax errors (a missing `end`, a typo like `= =`); `lua-language-server` catches misspelled game functions, wrong argument counts and dead code. So recommend adding them, in a couple of lines with that reason, and ask first (official sources only, never an .exe):
      - **lua-language-server:** the Linux x64 release from github.com/LuaLS/lua-language-server/releases, unpacked into `tools\luals\` (honcheck finds `tools/luals/bin/lua-language-server` by itself).
-     - **luac 5.1:** the shell's package manager (`lua5.1`) if it works there; otherwise build `luac` from Lua 5.1's official source (github.com/lua/lua, a `v5.1.x` tag) and put it on PATH or pass `--luac`.
+     - **luac 5.1:** the shell's package manager (`lua5.1`, gives `luac5.1`) if it works there. Otherwise build the parse-only checker that ships in `tools\luac_p.c`: get the Lua 5.1 core files from Lua's official repo (github.com/lua/lua, tag `v5.1.1`; it has no `luac.c`, which is why `luac_p.c` exists), copy `luac_p.c` into that folder and build `tools\luac_p` with the command at the top of `luac_p.c` (needs `gcc`; if the shell has none, build it in Claude's own Linux workspace with `-static` added and copy the binary into `tools\`). honcheck and the selftest find `tools\luac_p` by themselves.
      - Then run the selftest again: with both it should say `26 of 26`.
    - If they skip that, do the Lua checks another way each build: `luac5.1 -p` and lua-lsp wherever they are available (for example Claude's own workspace).
 4. Exact commands are in `tools/README.md`.

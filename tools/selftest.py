@@ -90,7 +90,8 @@ def main():
     tmp = tempfile.mkdtemp(prefix='honcheck_selftest_')
     # The Lua checks need luac 5.1 and lua-language-server (found the same way honcheck finds them).
     # Without them those cases can't fire, so they are SKIPPED, not failed.
-    has_luac = bool(shutil.which('luac5.1') or shutil.which('luac'))
+    has_luac = bool(shutil.which('luac5.1') or shutil.which('luac') or
+                    any(os.path.exists(os.path.join(HERE, c)) for c in ('luac_p', 'luac_p.exe')))
     bundled = os.path.join(HERE, 'luals', 'bin', 'lua-language-server')
     has_luals = bool(shutil.which('lua-language-server') or (os.name != 'nt' and os.path.exists(bundled)))
     needs = {'Lua syntax error in the mod': has_luac, 'Lua syntax error made by an edit': has_luac,

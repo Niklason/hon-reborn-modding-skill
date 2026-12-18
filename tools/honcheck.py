@@ -786,6 +786,12 @@ def main():
     if (not targets and 'compare' not in opts) or 'cache' not in opts:
         print(__doc__); sys.exit(2)
     luac = opts.get('luac') or shutil.which('luac5.1') or shutil.which('luac')
+    if not luac:   # parse-only checker built from tools/luac_p.c (see tools/README.md)
+        for cand in ('luac_p', 'luac_p.exe'):
+            cp = os.path.join(os.path.dirname(os.path.abspath(__file__)), cand)
+            if os.path.exists(cp):
+                luac = cp
+                break
     luals = opts.get('luals') or shutil.which('lua-language-server')
     if not luals and os.name != 'nt':   # optional local copy in tools/luals (Linux x64 build of lua-language-server)
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luals', 'bin', 'lua-language-server')

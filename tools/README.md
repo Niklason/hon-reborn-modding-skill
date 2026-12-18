@@ -17,6 +17,7 @@ You don't need to run these yourself: ask Claude "get the checker tools" and it 
 | `honcheck.py` | Checks a `.honmod` **before** you install it. It simulates what the mod manager does when you click Apply (same apply order, same rules, with the real game files and all your ticked mods), then checks the result. |
 | `logerrors.py` | Lists the Lua errors in `console.log`: new ones separate from known stock ones. |
 | `selftest.py` | Runs 26 tests (a good test mod plus broken versions of it) and proves every honcheck rule actually fires. Run it once after download and after any change to the checker. |
+| `luac_p.c` | A tiny parse-only Lua 5.1 syntax checker (stand-in for `luac -p`) to build from Lua's official 5.1 source, which has no `luac.c`. Only needed when the shell can't install `luac5.1`. |
 | `game_lua_globals.txt` | The Lua functions and tables the game has in a match. Lets the Lua check spot misspelled game functions. |
 
 Recommended, for the Lua checks: `luac` 5.1 and [lua-language-server](https://github.com/LuaLS/lua-language-server/releases) (Linux x64 build, unpacked into `tools/luals/`, is found automatically). Almost every HoN mod's logic is Lua, and one Lua mistake breaks the whole script or makes a feature silently do nothing. These two catch that before you start the game: `luac` finds syntax errors (a missing `end`, a stray `=`), lua-language-server finds misspelled game functions, wrong argument counts and dead code. Claude offers to fetch them from their official sources; without them everything else still works, but Lua mistakes are only found in the game.
@@ -28,6 +29,14 @@ Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd
    ```
    python3 make_gamecache.py "<game>/heroes of newerth/resources0.jz" "<game>/extensions/mods" gamecache.zip --extra ui/scripts/game/minimap.lua --extra buildings/legion/main/model.mdf --extra ui/hd_ui/sections/purchase_popout.package --mod New_v1.0.honmod
    ```
+1b. Lua syntax checker, only if `luac5.1` can't be installed with the shell's package manager. Lua's official 5.1 source has no `luac.c`, so build the stand-in instead:
+   ```
+   git clone --depth 1 --branch v5.1.1 https://github.com/lua/lua lua51
+   cp luac_p.c lua51/ && cd lua51
+   gcc -O2 -o luac_p luac_p.c $(ls l*.c | grep -v -E '^(lua|luac_p|ltests)\.c$') -lm
+   cp luac_p ../
+   ```
+   No `gcc` in that shell? Build it anywhere Linux x64 with `-static` added and copy the binary in. honcheck and the selftest find `tools/luac_p` by themselves.
 2. Prove the checker works (once, and after changes to it):
    ```
    python3 selftest.py
