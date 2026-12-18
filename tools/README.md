@@ -19,7 +19,7 @@ You don't need to run these yourself: ask Claude "get the checker tools" and it 
 | `selftest.py` | Runs 26 tests (a good test mod plus broken versions of it) and proves every honcheck rule actually fires. Run it once after download and after any change to the checker. |
 | `game_lua_globals.txt` | The Lua functions and tables the game has in a match. Lets the Lua check spot misspelled game functions. |
 
-Optional, for the Lua checks: `luac` 5.1 and [lua-language-server](https://github.com/LuaLS/lua-language-server/releases) (Linux x64 build, unpacked into `tools/luals/`, is found automatically). Claude offers to fetch them from their official sources; without them everything else still works.
+Recommended, for the Lua checks: `luac` 5.1 and [lua-language-server](https://github.com/LuaLS/lua-language-server/releases) (Linux x64 build, unpacked into `tools/luals/`, is found automatically). Almost every HoN mod's logic is Lua, and one Lua mistake breaks the whole script or makes a feature silently do nothing. These two catch that before you start the game: `luac` finds syntax errors (a missing `end`, a stray `=`), lua-language-server finds misspelled game functions, wrong argument counts and dead code. Claude offers to fetch them from their official sources; without them everything else still works, but Lua mistakes are only found in the game.
 
 Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd built in). The checker's last line says which Lua tools it found.
 
