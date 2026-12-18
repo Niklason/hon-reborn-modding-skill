@@ -79,6 +79,15 @@ Claude shows a short **Before we start** (what's needed, the recommended extras,
 
 **Live troubleshooting:** during or after a game, just say "check the log". The game writes its log while it runs, so Claude reads it right away, no restart needed.
 
+## Where your game files usually are
+| What | Default location |
+|---|---|
+| Game folder | `C:\Users\<name>\AppData\Local\Juvio` (AppData is a hidden folder: paste the path into Explorer's address bar) |
+| Documents\Juvio (logs, saved mod data) | `C:\Users\<name>\Documents\Juvio` |
+| Mods (HoNR_ModMan) | `<game folder>\extensions\mods` |
+
+If you installed the game somewhere else, just tell Claude where. The `extensions` folder is made by the HoNR_ModMan mod manager. If you use another mod manager or launcher, tell Claude which one, so it can find where that one keeps your mods.
+
 ## Why Claude needs those two folders
 - **Game folder (read + write):** to read the game files so edits match the live game exactly, put finished mods in `extensions\mods` (old builds go to `old versions`, nothing is deleted), and see what the mod manager actually applied.
 - **Documents\Juvio (read-only):** to read `console.log` after each test, so you don't need screenshots or to describe errors.
@@ -189,6 +198,15 @@ Customize → Skills → **+** → Create skill → **Upload a skill** แล้
 Claude จะแสดงหัวข้อสั้น ๆ **Before we start** (สิ่งที่ต้องมี ส่วนเสริมที่แนะนำ โมเดลที่แนะนำ วิธีทดสอบ และกฎความปลอดภัย) จากนั้นจะถามชื่อผู้สร้างม็อดของคุณ โฟลเดอร์เกม และโฟลเดอร์ Documents\Juvio ขอสิทธิ์เข้าถึง **เฉพาะสองโฟลเดอร์นี้เท่านั้น** (Documents แบบอ่านอย่างเดียว) เสนอติดตั้งเครื่องมือตรวจม็อด แนะนำ lua-lsp และถามว่าอยากตั้งค่า GitHub ไหม (ข้ามไปทำทีหลังได้) แล้วบันทึกไว้ในโฟลเดอร์ `hon-modding` ในโฟลเดอร์เกม และจะไม่ถามซ้ำ
 
 **แก้ปัญหาแบบสด:** ระหว่างหรือหลังเล่นเกม แค่พิมพ์ว่า "check the log" เกมเขียน log ไปเรื่อย ๆ ขณะเล่น Claude จึงอ่านได้ทันที ไม่ต้องรีสตาร์ท
+
+### ไฟล์เกมปกติอยู่ที่ไหน
+| อะไร | ตำแหน่งเริ่มต้น |
+|---|---|
+| โฟลเดอร์เกม | `C:\Users\<name>\AppData\Local\Juvio` (AppData เป็นโฟลเดอร์ซ่อน: วางที่อยู่นี้ในช่องที่อยู่ของ Explorer) |
+| Documents\Juvio (log และข้อมูลที่ม็อดบันทึก) | `C:\Users\<name>\Documents\Juvio` |
+| ม็อด (HoNR_ModMan) | `<โฟลเดอร์เกม>\extensions\mods` |
+
+ถ้าติดตั้งเกมไว้ที่อื่น แค่บอก Claude ว่าอยู่ที่ไหน โฟลเดอร์ `extensions` สร้างโดย mod manager ชื่อ HoNR_ModMan ถ้าคุณใช้ mod manager หรือ launcher ตัวอื่น บอก Claude ว่าตัวไหน มันจะได้หาว่าตัวนั้นเก็บม็อดไว้ที่ไหน
 
 ### ทำไม Claude ต้องใช้สองโฟลเดอร์นี้
 - **โฟลเดอร์เกม (อ่าน + เขียน):** เพื่ออ่านไฟล์เกมให้การแก้ไขตรงกับเกมจริง ใส่ม็อดที่เสร็จแล้วลง `extensions\mods` (เวอร์ชันเก่าย้ายไป `old versions` ไม่มีการลบไฟล์) และดูว่า mod manager ใช้อะไรไปจริง ๆ

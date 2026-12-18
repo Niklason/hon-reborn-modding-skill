@@ -34,8 +34,10 @@ Look for the saved setup first: `<game folder>\hon-modding\settings.json`. If it
 Then do the setup:
 1. Ask the person three things:
    - Their **author name** for mods.
-   - Where the game is installed: the folder that holds `heroes of newerth` and `extensions` (for example `C:\Games\Juvio`).
-   - Where their **Documents\Juvio** folder is (usually `C:\Users\<name>\Documents\Juvio`).
+   - Where the game is installed: the folder that holds `heroes of newerth`. The game's installer default is `C:\Users\<name>\AppData\Local\Juvio` (AppData is hidden in Explorer, so many people don't know it's there); some people choose their own folder.
+   - Where their **Documents\Juvio** folder is (default `C:\Users\<name>\Documents\Juvio`).
+   - Which **mod manager** they use. The rules here are written for HoNR_ModMan (it lives in the game folder and creates `extensions\`). Another manager or launcher may keep mods and its merged result elsewhere: find out where before building, and adapt every `extensions\...` path below.
+   If the folder tools can already see the defaults, check them first and just ask "is this it?". Otherwise give the default paths so they can paste them.
 2. Ask for access to **exactly these two folders and nothing else**. Never ask for a whole drive, the user folder or the home folder. Request the Documents\Juvio folder **read-only**. Tell them in one line each why:
    - **Game folder (read + write):** read the game files so edits match the live game exactly; put finished mods in `extensions\mods` and move old builds to `extensions\mods\old versions`; read what the mod manager actually applied; check a new mod against all their ticked mods.
    - **Documents\Juvio (read-only):** read `console.log` after each test so they don't need screenshots, plus the mods' saved data (`luadata`), keybinds and settings.
@@ -87,6 +89,7 @@ When a request falls in one of these, say so up front in one or two lines, then 
 - **Never delete files.** Move old builds to `extensions\mods\old versions\<ModName>\`.
 
 ## Where things are
+Defaults: game `C:\Users\<name>\AppData\Local\Juvio`, documents `C:\Users\<name>\Documents\Juvio`. Always use the paths saved in `settings.json`. Everything under `<game>\extensions\` and `<game>\startup_settings.json` belongs to the HoNR_ModMan mod manager, not to the game itself; with another manager, find its equivalents first.
 - Game data: `<game>\heroes of newerth\resources0.jz`. It's a zip (~9 GB), and many entries are zstd (compress type 93). Plain zip readers can't open those entries: read the entry's local header, then decompress it with zstd.
 - Mods: `<game>\extensions\mods\*.honmod`. The mod manager writes the merged result to `<game>\extensions\resources0.jz`. Check there whether a mod was applied at all.
 - The mod manager keeps on/off per **file name** in `<game>\startup_settings.json` (`mods_state`; `applied_mods` = the last apply). **A new version under a new file name starts unticked.**
