@@ -151,6 +151,21 @@ def main():
         ('model path cvar set by the mod passes', {'xml': GOOD_XML.replace('</modification>', MDF_EDIT.replace(
          'ring.effect"/>]]>', 'ring_#hctest_var#.effect"/>]]>')), 'files': {'test.lua': GOOD_LUA +
          "pcall(Set, 'hctest_var', '1')\n"}}, None, 0, '0 warnings'),
+        ('capital letters in a file name', {'xml': GOOD_XML.replace('name="items/honchecktest/ring.effect"',
+         'name="items/honchecktest/Ring.effect"')}, None, 1, 'capital letters in the file name'),
+        ('effect that includes a file of the mod itself', {'xml': GOOD_XML.replace(
+         '<copyfile name="items/honchecktest/ring.effect" source="ring.effect" />',
+         '<copyfile name="items/honchecktest/ring.effect" source="ring.effect" />\n\t'
+         '<copyfile name="items/honchecktest/base.package" source="items/honchecktest/base.package" />'),
+         'files': {'items/honchecktest/base.package': '<?xml version="1.0" encoding="UTF-8"?>\n<package>\n</package>\n',
+                   'ring.effect': GOOD_EFFECT.replace('<definitions>',
+                   '<include file="/items/honchecktest/base.package" />\n\t<definitions>', 1)}}, None, 1,
+         "includes the mod's own file"),
+        ('the same find twice in a row', {'xml': GOOD_XML.replace('</package>]]></find>',
+         '</package>]]></find>\n\t\t<find><![CDATA[</package>]]></find>')}, None, 1,
+         'only found before the previous find'),
+        ('version in the code differs from mod.xml', {'files': {'test.lua': GOOD_LUA + "local HT = {}\nHT.VERSION = '0.9'\n"}},
+         None, 0, 'the code says version 0.9'),
     ]
     bad = 0
     skipped = []

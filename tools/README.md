@@ -16,7 +16,7 @@ You don't need to run these yourself: ask Claude "get the checker tools" and it 
 | `make_gamecache.py` | Builds a small `gamecache.zip` from the ~9 GB game archive: every game file name, plus the stock files your mods edit, the stock UI's widget and signal names. Takes about a second. Rebuild after every game update. |
 | `honcheck.py` | Checks a `.honmod` **before** you install it. It simulates what the mod manager does when you click Apply (same apply order, same rules, with the real game files and all your ticked mods), then checks the result. |
 | `logerrors.py` | Lists the Lua errors in `console.log`: new ones separate from known stock ones. |
-| `selftest.py` | Runs 26 tests (a good test mod plus broken versions of it) and proves every honcheck rule actually fires. Run it once after download and after any change to the checker. |
+| `selftest.py` | Runs 30 tests (a good test mod plus broken versions of it) and proves every honcheck rule actually fires. Run it once after download and after any change to the checker. |
 | `luac_p.c` | A tiny parse-only Lua 5.1 syntax checker (stand-in for `luac -p`) to build from Lua's official 5.1 source, which has no `luac.c`. Only needed when the shell can't install `luac5.1`. |
 | `game_lua_globals.txt` | The Lua functions and tables the game has in a match. Lets the Lua check spot misspelled game functions. |
 
@@ -41,7 +41,7 @@ Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd
    ```
    python3 selftest.py
    ```
-   Expect `26 of 26 self-tests passed`. Without `luac 5.1` / `lua-language-server` the 4 Lua tests are **skipped** (`22 of 22 self-tests passed, 4 skipped`): the tools still work, only the Lua checks are off.
+   Expect `30 of 30 self-tests passed`. Without `luac 5.1` / `lua-language-server` the 4 Lua tests are **skipped** (`26 of 26 self-tests passed, 4 skipped`): the tools still work, only the Lua checks are off.
 3. Check a mod:
    ```
    python3 honcheck.py New_v1.0.honmod --mods "<game>/extensions/mods" --settings "<game>/startup_settings.json"
@@ -60,8 +60,9 @@ Needs: Python 3 with `zstandard` (`pip install zstandard`) or Python 3.14+ (zstd
 Errors:
 - `mod.xml` missing or not valid XML; unknown operation tags in an `editfile`
 - a file in the mod that no `copyfile` installs (it never reaches the game)
+- a `copyfile` name with capital letters (the game looks files up in lower case and never finds it); an `.effect` that includes one of the mod's own files (not found either)
 - `copyfile` source missing; a file an earlier **mod** already put in, without `overwrite="yes"` (replacing a stock game file without overwrite is fine)
-- `editfile` on a file that doesn't exist; find text not found, also when it's only found *before* the previous find (finds run top to bottom); `insert` without position; `replace`/`insert`/`delete` before any successful find
+- `editfile` on a file that doesn't exist; find text not found, also when it's only found *before* the end of the previous find (finds run top to bottom, so the same text twice in a row fails); `insert` without position; `replace`/`insert`/`delete` before any successful find
 - a `requirement` that isn't ticked; an `incompatibility` that is
 - invalid XML in the mod, or in a stock xml file after the edits (only if it was valid before)
 - Lua syntax errors in the mod, or in an edited stock `.lua` file
@@ -69,11 +70,11 @@ Errors:
 
 Warnings:
 - Lua problems from lua-language-server (unknown globals checked against the game's own, wrong argument counts, unreachable code). For edited stock files only NEW problems are listed.
-- file paths in the mod that exist nowhere (game, this mod or any ticked mod), allowing the engine's own swaps: `.tga`/`.png` → `.dds`, `.wav`/`.mp3` → `.ogg`, split frames (`x_tl.dds`, `x_c.dds`, ...), normal maps (`normal_rxgb_nospec.dds`)
+- file paths in the mod that exist nowhere (game, this mod or any ticked mod), allowing the engine's own swaps: `.tga`/`.png` → `.dds`, `.wav`/`.mp3`/`.ogg` → `.fsb`/`.ogg`, split frames (`x_tl.dds`, `x_c.dds`, ...), normal maps (`normal_rxgb_nospec.dds`)
 - effect values the engine doesn't know (`space` other than world/entity/bone/unit/inherit, `alwaysvisibleinfog`)
 - signals a mod listens to that neither the game nor any ticked mod ever sends (a misspelled trigger fails silently); `GetWidget` names nothing declares
 - models: a `#cvar#` in a model path that nothing sets
-- file name version different from mod.xml version; a find that matches more than once
+- file name version, or a version written in the mod's own code, different from mod.xml version; a find that matches more than once
 
 ## The mod manager rules it follows
 - `copyfile`: `name`, `source` (default = name), `overwrite` (`yes`/`newer`), `condition`

@@ -20,6 +20,8 @@ Exit code 0 = no errors (warnings allowed), 1 = errors.
 Checks for the mods given on the command line:
   E  mod.xml missing or not valid XML; unknown/misspelled operation tags
   E  a file in the archive that no copyfile installs (the manager ignores it: it never reaches the game)
+  E  copyfile name with capital letters (the game looks files up in lower case)
+  E  .effect that includes one of the mod's own files (the game does not find it)
   E  copyfile source missing; copyfile over an existing file without overwrite="yes"
   E  editfile target missing; find text not found (also when only found BEFORE the previous find)
   E  insert without position; replace/delete/insert before any find
@@ -31,7 +33,7 @@ Checks for the mods given on the command line:
   W  file paths written in the mod (effects, textures, models, sounds, lua, packages) that exist nowhere
   W  effect values the engine does not know (particlesystem space other than inherit/unit/bone/entity/world,
      alwaysvisibleinfog)
-  W  file name version differs from mod.xml version; find text matching more than once (first one is used)
+  W  file name version, or a version written in the mod's code, differs from mod.xml version; find text matching more than once (first one is used)
 """
 import io, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 import xml.etree.ElementTree as ET
@@ -232,9 +234,18 @@ def apply_mod(world, mod, rep, active_names, checked):
                 continue
             src = el.get('source') or name
             data = mod.get(src)
+            # the game looks files up in lower case (no stock file has a capital): anything else is never found
+            if name and name != name.lower():
+                rep.add(lvl_err, who, 'copyfile %s: capital letters in the file name: the game looks files up in lower case and will not find it' % name)
             if data is None:
                 rep.add(lvl_err, who, 'copyfile %s: source file "%s" is not in the mod' % (name, src))
                 continue
+            # the game did not find a mod's own .package included from a mod's .effect
+            if name.lower().endswith('.effect'):
+                raw = data if isinstance(data, bytes) else str(data).encode('utf-8', 'replace')
+                for inc in re.findall(rb'<include\s+file="/?([^"]+)"', raw):
+                    if mod.get(inc.decode('utf-8', 'replace')) is not None:
+                        rep.add(lvl_err, who, 'copyfile %s: includes the mod\'s own file "%s": the game does not find it, put everything in the effect itself' % (name, inc.decode('utf-8', 'replace')))
             ow = (el.get('overwrite') or '').lower()
             # the manager only compares with files that earlier MODS put in its output (stock game files can be
             # replaced freely without overwrite and that applies fine)
@@ -283,12 +294,15 @@ def apply_edit(world, mod, el, rep, lvl, checked):
     if checked and norm(name) not in world.before:
         world.before[norm(name)] = t
     pos, ln, found = 0, 0, False
+    chained = False          # this find follows a successful find: a short anchor (/>, <, ")") is meant to match the nearest one
     for op in el:
         tag = op.tag if isinstance(op.tag, str) else ''
         if tag not in ALL_OPS:
             rep.add(lvl, who, 'editfile %s: unknown operation <%s> (the manager skips or rejects it)' % (name, tag))
             continue
         txt = op_content(mod, op, rep, lvl, name)
+        if tag not in FIND_OPS and tag not in FINDUP_OPS:
+            chained = False
         if tag in FIND_OPS or tag in FINDUP_OPS:
             p = (op.get('position') or '').lower()
             # position moves the cursor; with text it is also where the search starts
@@ -303,7 +317,8 @@ def apply_edit(world, mod, el, rep, lvl, checked):
                 rep.add(lvl, who, 'editfile %s: <%s> with no text and no position' % (name, tag))
                 continue
             if tag in FIND_OPS:
-                i = t.find(txt, pos)
+                # the mod manager searches on from the END of the previous match, so finding the same text twice in a row fails
+                i = t.find(txt, pos + ln if found else pos)
             else:
                 i = t.rfind(txt, 0, pos + ln)
             if i < 0:
@@ -320,11 +335,14 @@ def apply_edit(world, mod, el, rep, lvl, checked):
                         hint = ' (the file comes from %s)' % world.origin[norm(name)]
                     rep.add(lvl, who, 'editfile %s: could not find "%s"%s' % (name, short(txt), hint))
                 found = False
+                chained = False
                 continue
-            if checked and t.count(txt) > 1:
+            if checked and t.count(txt) > 1 and not chained:
                 rep.add('W', who, 'editfile %s: "%s" occurs %d times, the first one after the cursor is used'
                         % (name, short(txt, 50), t.count(txt)))
             pos, ln, found = i, len(txt), True
+            chained = True
+            continue
         elif tag == 'findall':
             rep.add('W' if checked else 'X', who, 'editfile %s: <findall> is handled specially by the manager, not '
                     'simulated here' % name)
@@ -526,6 +544,10 @@ class Names:
         if i < len(self.sorted) and self.sorted[i].startswith(n):
             return True
         return any(p.pattern.lower().startswith('^' + re.escape(n).lower()) or p.match(name + 'x') for p in self.patterns)
+
+
+OWN_VERSION = re.compile(r'''\b(?:\w+\.)?(?:VERSION|VER)\s*=\s*['"](\d+(?:\.\d+)+)['"]''')
+LOADED_VERSION = re.compile(r'''['"][^'"\n]*\bloaded (\d+(?:\.\d+)+)''')
 
 
 def code_sources(mod):
@@ -851,6 +873,16 @@ def main():
         fv = re.search(r'_v(\d[\w.]*)\.honmod$', m.file, re.I)
         if fv and m.version and fv.group(1).replace('_', '.') != m.version:
             rep.add('W', who, 'file name says version %s, mod.xml says %s' % (fv.group(1), m.version))
+        # the version written in the mod's own code (X.VERSION = '1.2', var VER = '1.2', 'loaded 1.2') must be mod.xml's, or the log
+        # names the wrong build
+        for f, data in m.files.items():
+            if not norm(f).endswith(('.lua', '.js')) or not m.version:
+                continue
+            text = nl(decode(data))
+            for mm in list(OWN_VERSION.finditer(text)) + list(LOADED_VERSION.finditer(text)):
+                if mm.group(1) != m.version:
+                    rep.add('W', who, '%s line %d: the code says version %s, mod.xml says %s' % (
+                        f, text.count('\n', 0, mm.start()) + 1, mm.group(1), m.version))
         # files never installed
         installed = {norm(e.get('source') or e.get('name') or '') for e in m.iter('copyfile')}
         used_src = set()
@@ -934,11 +966,13 @@ def main():
                 for c in cands:
                     stem, ext = os.path.splitext(c)
                     alts.add(c)
-                    # the engine loads .dds for a .tga/.png path and .ogg for a .wav/.mp3 path
+                    # the engine loads .dds for a .tga/.png path and .ogg for a .wav/.mp3 path; since the 0.13.8 patch
+                    # sounds are .fsb files, still referenced by their old names
                     if ext in ('.tga', '.png'):
                         alts.add(stem + '.dds')
-                    if ext in ('.wav', '.mp3'):
+                    if ext in ('.wav', '.mp3', '.ogg'):
                         alts.add(stem + '.ogg')
+                        alts.add(stem + '.fsb')
                 if any(c in mod_paths or world.exists(c) for c in alts):
                     continue
                 if any(os.path.splitext(c)[1] in ('.tga', '.png') and world.has_variant(os.path.splitext(c)[0])

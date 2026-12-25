@@ -5,7 +5,7 @@ description: Use when building, fixing or debugging Heroes of Newerth Reborn .ho
 
 # HoN Reborn modding skill
 
-Skill version: **1.0.2**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
+Skill version: **1.0.3**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
 
 ## Updates
 At most once a day (save the date as `last_update_check` in `settings.json`), fetch this skill's latest version from
@@ -57,14 +57,15 @@ Optional, highly recommended. Repo: https://github.com/Niklason/hon-reborn-moddi
 1. Download every file in the repo's `tools/` folder (`honcheck.py`, `make_gamecache.py`, `logerrors.py`, `selftest.py`, `luac_p.c`, `game_lua_globals.txt`, `README.md`) into `<game>\hon-modding\tools\`. Get them only from that repo, nowhere else. Never download or run an .exe.
 2. **Python 3 is required.** Find where it runs: the shell on their computer if it has `python3` with `zstandard` (install it with pip if missing), otherwise Claude's own workspace with the needed files brought over. If neither has Python, tell them plainly that the tools need it and how to get it: install Python 3 from python.org/downloads, tick **Add python.exe to PATH**, then `pip install zstandard` (not needed on Python 3.14+). Never ask them to run other commands unless they want to.
 3. Build the cache with the selftest's extra files, then run `selftest.py`. Call the tools installed only when every test that ran passed (`N of N self-tests passed`, no `MISS`). Save `"tools": "installed"` in settings.json.
-   - **Lua tests skipped** (e.g. `22 of 22 ... 4 skipped`) means `luac 5.1` and/or `lua-language-server` aren't in that shell. The tools are installed, but their Lua checks are off, and that matters: almost every HoN mod's logic is Lua, and one Lua mistake breaks the whole script or makes a feature silently do nothing, which otherwise only shows up after a full test round in the game. `luac` catches syntax errors (a missing `end`, a typo like `= =`); `lua-language-server` catches misspelled game functions, wrong argument counts and dead code. So recommend adding them, in a couple of lines with that reason, and ask first (official sources only, never an .exe):
+   - **Lua tests skipped** (e.g. `26 of 26 ... 4 skipped`) means `luac 5.1` and/or `lua-language-server` aren't in that shell. The tools are installed, but their Lua checks are off, and that matters: almost every HoN mod's logic is Lua, and one Lua mistake breaks the whole script or makes a feature silently do nothing, which otherwise only shows up after a full test round in the game. `luac` catches syntax errors (a missing `end`, a typo like `= =`); `lua-language-server` catches misspelled game functions, wrong argument counts and dead code. So recommend adding them, in a couple of lines with that reason, and ask first (official sources only, never an .exe):
      - **lua-language-server:** the Linux x64 release from github.com/LuaLS/lua-language-server/releases, unpacked into `tools\luals\` (honcheck finds `tools/luals/bin/lua-language-server` by itself).
      - **luac 5.1:** the shell's package manager (`lua5.1`, gives `luac5.1`) if it works there. Otherwise build the parse-only checker that ships in `tools\luac_p.c`: get the Lua 5.1 core files from Lua's official repo (github.com/lua/lua, tag `v5.1.1`; it has no `luac.c`, which is why `luac_p.c` exists), copy `luac_p.c` into that folder and build `tools\luac_p` with the command at the top of `luac_p.c` (needs `gcc`; if the shell has none, build it in Claude's own Linux workspace with `-static` added and copy the binary into `tools\`). honcheck and the selftest find `tools\luac_p` by themselves.
-     - Then run the selftest again: with both it should say `26 of 26`.
+     - Then run the selftest again: with both it should say `30 of 30`.
    - If they skip that, do the Lua checks another way each build: `luac5.1 -p` and lua-lsp wherever they are available (for example Claude's own workspace).
 4. Exact commands are in `tools/README.md`.
 
 **Using them** (once installed). Claude runs every tool itself; never ask the person to run a script or command. They only need to have given the folder access:
+- If the tools were downloaded before skill version 1.0.3, download them again: the old checker could pass a mod that the mod manager then rejects (two finds in a row for the same text). Run the selftest afterwards.
 - Before every build is handed over: rebuild the cache if the game updated or the mod edits new stock files (`--mod`), then run `honcheck.py` with their mods folder and `startup_settings.json`. Exit 0 = no errors. Fix every error and read every warning. Use `--previous <last build>` and show the person what changed.
 - If a mod "applied" but behaves as if it didn't: `honcheck.py --compare <game>\extensions\resources0.jz` shows whether the simulation matches what the mod manager wrote.
 - After a test: `logerrors.py` on console.log, and only treat the NEW errors as the mod's.
@@ -79,6 +80,15 @@ Optional, highly recommended. Repo: https://github.com/Niklason/hon-reborn-moddi
 - **New vs known errors:** some stock errors appear in every session (e.g. `kill_log.lua:327: invalid Interface`). Compare with a log from before the mod was installed before blaming the mod.
 - **When the test result is unclear,** ask for the one thing that settles it (which game mode, what they clicked, when it happened) instead of guessing, then add a log line for it in the next build.
 - **Clean up:** temporary log lines and probe mods come out once the feature is confirmed working.
+
+## Prove it before fixing it (no shortcuts)
+Fixes built on "probably" cost the person a test round each. For every bug, and for every new thing that depends on how the game behaves:
+1. **Read the log of the match they mean first:** what did the mod do, what did the game load, what failed.
+2. **Find the rule in the game's own files** (how the stock UI scripts, layouts and effects do the same thing) and follow it to the end, not just until a theory fits.
+3. **Check that the log agrees with the cause:** which team, which file, which moment. A cause the log contradicts is wrong.
+4. **Change one thing at a time.** With two changes in one build nobody knows which one worked.
+5. **If files and log can't settle it, don't ship a guess as a fix.** Make a log-only probe mod that answers the question, and say that's what it is.
+6. **Say what is proven, and by what,** and what only the person's own eyes can confirm. Never call something fixed before it was seen working in the game.
 
 ## Setting expectations
 When a request falls in one of these, say so up front in one or two lines, then help:
@@ -104,7 +114,7 @@ Defaults: game `C:\Users\<name>\AppData\Local\Juvio`, documents `C:\Users\<name>
 ## Hard rules
 1. **Hook into `.package` files, never `.interface` files.** Interface edits are not picked up. In-game: insert before `</package>` in `ui/hd_ui/sections/purchase_popout.package`. Main menu: `ui/fe3/sections/matchmaking.package`. Never put a `<lua file>` in `ui/fe3/main.interface` or at the top of `ui/fe3/triggers.package`.
 2. **New files need `<copyfile>`.** A file in the .honmod zip without a copyfile line never reaches the game.
-3. **Finds must match the live file exactly once**, and the finds inside one `<editfile>` must be in file order. Pull the real file from the game first and write the patch against it. Prefer `<insert position="before|after">` over big `<replace>` blocks.
+3. **Finds must match the live file exactly once**, and the finds inside one `<editfile>` must be in file order. The mod manager searches on from the END of the previous match: never find the same text twice in a row, continue with the next anchor. Pull the real file from the game first and write the patch against it. Prefer `<insert position="before|after">` over big `<replace>` blocks.
 4. **Options go through OptLib** (`ui/scripts/shared/options_manager.lua`), never `game_options.json` (editing it breaks the whole mod):
    - Defaults: insert after `local function Init()` with `if not Cvar.GetCvar(x) then SetSave(x, v, type) end`.
    - UI: insert after `-- SAME_TAB_MOD_OPTIONS_INSERT_AFTER_THIS` a table `{ title = '...', options = { ... } }`.
@@ -118,6 +128,22 @@ Defaults: game `C:\Users\<name>\AppData\Local\Juvio`, documents `C:\Users\<name>
 10. **Only client-side things work in real games:** UI Lua, effects, models, textures, shaders. Edits to entity files (abilities, items) only seem to work in practice games, because those run the server on your own PC.
 11. **Chat lines** via `Cmd('LocalChat ' .. text)`: no square brackets (read as a formula: EXPR_ERROR).
 12. **Saving data:** `Database.New('Name.ldb')`, change the table, then `:Flush()`.
+13. **File names in lower case.** The game lower-cases every path before it looks a file up, so a file shipped as `Ring.effect` is never found. This also goes for values put into `#cvar#` paths.
+14. **Every `.effect` in a mod is one complete file.** An `<include>` of the mod's own `.package` inside an effect is not found by the game.
+15. **One version everywhere:** mod.xml, the file name and any version written in the mod's own code (`VERSION = '...'`, "loaded 1.2"), or the log names the wrong build.
+
+## Finds that survive game patches
+Most mods break on a patch because a find is too long: the game reformats a line or drops one attribute and the text no longer matches. Anchor on the smallest thing that stays.
+- **Layout files (`.package`, `.interface`):** anchor on one unique attribute, usually the widget's `name="..."`, then step to where the edit goes. `<findup>` searches backwards.
+  - insert before a widget: `<find>name="X"</find><findup><![CDATA[<]]></findup><insert position="before">`
+  - insert after a self-closing widget: `<find>name="X"</find><find><![CDATA[/>]]></find><insert position="after">`
+  - add an attribute: `<find>name="X"</find><findup><![CDATA[<panel]]></findup><insert position="after"> attr="..."`
+  - change one attribute: `<find>name="X"</find><find>noclick="1"</find><replace>...`
+  - no name on the widget: use a unique attribute value, a comment or a named neighbour, then step from there.
+- **Lua:** anchor on the function name only (`function Thing:DoIt(`, then `)`), never the whole parameter list or a long statement.
+- **Model files (`.mdf`) are the exception:** keep the exact `<anim ...>` tag. A find that adapts and lands wrong there breaks the hero's model, so a model edit should fail instead.
+- **Hide or change things by the game's own list or container** when the stock UI has one, not by a fixed list of names that grows with every patch. Check how big that container is first: a rule applied to the whole menu hits everything.
+- Keep every mod self-contained. Moving fragile code into another mod only makes that one break instead.
 
 ## Workflow
 1. Check whether a mod for this already exists in their mods folder before building a new one.
@@ -143,6 +169,14 @@ Defaults: game `C:\Users\<name>\AppData\Local\Juvio`, documents `C:\Users\<name>
 9. When something crashes with no clear cause, split the change into two test builds.
 10. Need to find out what the engine sends? Make a separate log-only probe mod, never probe code inside the feature mod. Remove temporary log lines once a feature is confirmed.
 11. When something breaks, find out why and write the lesson in `<game>\hon-modding\my-notes.md` (create it if missing). Read that file too before building: it holds what this person's own tests taught.
+
+## After a game patch
+When the person says the game was patched, or mods broke after an update:
+1. Rebuild the cache with `make_gamecache.py`, then run `honcheck.py` on every ticked mod: that shows what broke. Do it from outside the game, without waiting for a test.
+2. **Read the official patch notes against each mod.** Numbers a mod copied from the game (cooldowns, damage, prices) still apply without an error, but are now wrong. Look up every hero and item the notes name in the mods' code. When copying numbers from an ability, read its `<modifier>` blocks too: upgrades often have their own values.
+3. Shorten the finds that broke instead of pasting in the new long line (see "Finds that survive game patches").
+4. One new test build per broken mod, each through honcheck, then ONE list of test steps for all of them. Other people's mods: list what broke, change them only if asked.
+5. After the first start, run `logerrors.py` on console.log for errors no file check can see.
 
 ## Publishing to GitHub
 **Connecting (walk the person through it if not done; full guide in the repo's GITHUB.md):**
@@ -215,12 +249,16 @@ Tags: **[CONFIRMED]** seen in a real game or read in the game files; **[INFERRED
 - `alwaysvisibleinfog` on an effect does nothing (the engine never reads it). [CONFIRMED]
 - A model event can only run these commands: `EventUITrigger`, `PlayAnimation`, `PlaySound`, `PlaySoundLinear`, `PlaySoundLooping`, `PlaySoundLoopingLinear`, `PlaySoundStationary`, `PlaySoundStationaryLinear`, `PrecacheSound`, `StartEffect`, `StartModelPanelEffect`, `StopEffect`, `StopSound`. Console commands like `Set` or `Trigger` do nothing there. [CONFIRMED]
 - `<frameevent>` outside an `<anim>`, or an `<anim>` inside another `<anim>`, never fires (the old "heroes turned into teapots" bug). Check for both before shipping.
+- **Sounds are `.fsb` files since patch 0.13.8** (19 Dec 2026), but are still referenced by their old `.wav`/`.ogg` names; the game swaps them itself. A mod's `.ogg` can't replace a stock sound that exists as `.fsb`. [CONFIRMED]
 - Sounds cut off on first play: preloading with `<lua file=... references="/path/sound.ogg">` was tried and did not reliably fix it. Unsolved.
 
 ### Mod manager
 - On/off is stored per file name in `startup_settings.json`; a new file name starts unticked.
 - Check what really got applied by listing `extensions/resources0.jz`.
 - Several mods can edit the same file as long as their finds don't overlap.
+- **Wait until Apply is completely done before starting the game.** The manager removes the old merged file before it writes the new one, so a game started too early runs with no mods at all, and console.log shows no error for it. The more files a mod has, the longer Apply takes: keep the count low.
+- HoNR_ModMan compares only the first three numbers of a version (1.2.3.4 = 1.2.3.5 to its updater), refuses mod updates over 25 MB, and since 2.0.2 refuses a mod without `application="Heroes of Newerth Reborn"` in mod.xml. [CONFIRMED]
+- An open manager window writes its own copy of `startup_settings.json` when it closes. Never change that file while the manager is open.
 - `.ldb` files (`Documents/Juvio/extensions/luadata`): the game writes them again when it closes, so only edit them while the game is closed, and keep a backup.
 - LDB format: byte 1 = table (u32 count, then key/value pairs), 2 = string (u32 length + UTF-8), 3 = double, 4 = bool. Little endian.
 
@@ -240,5 +278,16 @@ Tags: **[CONFIRMED]** seen in a real game or read in the game files; **[INFERRED
 - **Store only what the user changed,** never a full copy of the defaults (otherwise newer defaults never reach them).
 - **Filters that stack can leave nothing.** Lists the player relies on should show the best N, not only the "good" ones.
 - **A number labelled as a chance must really be one** (two sides adding up to 100 %).
+- **Never show a guess as a fact** when the game itself can confirm it. If it can't be confirmed, show nothing or mark it as an estimate.
+- **A list that arrives late may confirm an event, never start one.** After a unit comes back into view its data catches up in pieces, and those changes are not things that just happened.
+- **Rare cases can have no data at all.** Have a wider fallback instead of showing nothing.
+- **Never gate work on a saved "done" flag when the data it made isn't saved too.** Menu scripts reload after a match: globals can survive while file locals start empty.
+- **When wrapping a stock function, check that it isn't your own wrapper already,** or a reload wraps it twice.
+- **An added column or label must take its room from something that has room,** or the whole row gets wider than its frame.
+- **Test with long player names** and shrink or cut the text to fit.
+- **A mock returns what you hope the game returns.** Before building on a game function nobody has used yet, log its real answer once.
+- **Read only fields that exist.** Asking a trigger object for a field it doesn't have prints a complaint to the log every time, thousands of lines in a match.
+- **Before a build gets a confirmed `x.y` version,** search it for `println`, debug switches and "TEMP", and update the description if the mod now does something else.
+- **Before changing a timing or a number, look up why it was chosen.** Otherwise an old bug comes back.
 - When a fix feels like a workaround, find the real cause.
 - Say clearly when something was never confirmed in a real game.
