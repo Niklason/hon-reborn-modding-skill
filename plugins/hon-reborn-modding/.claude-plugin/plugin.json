@@ -1,0 +1,12 @@
+{
+  "name": "hon-reborn-modding",
+  "displayName": "HoN Reborn Modding",
+  "version": "1.0.4",
+  "description": "Build, fix and check Heroes of Newerth Reborn .honmod mods with Claude. Checker tools included.",
+  "author": {
+    "name": "Niklason",
+    "url": "https://github.com/Niklason"
+  },
+  "repository": "https://github.com/Niklason/hon-reborn-modding-skill",
+  "license": "MIT"
+}

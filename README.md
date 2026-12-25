@@ -14,7 +14,7 @@ Read it, offer it to me as a skill I can save, then follow it right here in this
 3. Click **save** on the skill card Claude shows you, answer its few setup questions, and allow the two folders it asks for.
 4. Then just describe your mod: "build me a mod that …".
 
-That's it. On first launch Claude shows a short "Before we start" with everything below, then asks its setup questions. When a newer version of this skill comes out, Claude tells you and offers it the same way.
+That's it. On first launch Claude shows a short "Before we start" with everything below, then asks its setup questions. **You don't need to look for updates:** Claude checks at the start of every new chat where you use the skill, by reading a small public file here (nothing about you is sent). When there's a newer version it tells you right away and offers it the same way: click save.
 
 If Claude says it can't create files, turn on Settings → Capabilities → **Code execution and file creation** (called **Create and edit files** in newer apps) and send the prompt again.
 
@@ -68,8 +68,21 @@ Plenty, if it runs in the game client. Here's how sure we are, from real mods bu
 |---|---|
 | `skill/hon-reborn-modding-skill/SKILL.md` | The whole skill in one plain-text file: rules, workflow, GitHub publishing and the modding notes. Read it before you use it. |
 | `hon-reborn-modding-skill.zip` | The same skill zipped, for manual upload. |
+| `version.txt` | The newest version numbers. Claude reads it to see if there's an update. |
 | `GITHUB.md` | Step-by-step guide to automatic GitHub publishing. |
 | `tools/` | Optional checker tools (highly recommended). Claude fetches them for you. Details: [tools/README.md](tools/README.md). |
+| `plugins/hon-reborn-modding/` | The same skill and checker tools packed as a Claude plugin (copies, made by `.github/build_plugin.py`). `.claude-plugin/marketplace.json` lists it. |
+
+## Install as a plugin instead (optional)
+Same skill, with the checker tools included. Pick this **or** the quick start, not both, or Claude gets two copies.
+1. In Claude, open **Plugins** (older apps: Customize → Plugins) → **Add** → **Add marketplace**.
+2. Enter `Niklason/hon-reborn-modding-skill`
+3. Install **HoN Reborn Modding** from it. Already saved the skill before? Remove that one.
+4. Start a new chat in the desktop app and say "build me a HoN mod that …".
+
+**Updates:** Claude tells you when there's a new version. Then open the marketplace's **⋮** menu and click **Check for updates**. You can also turn on **Sync automatically** there, but don't count on it: people report that it doesn't always update by itself.
+
+In the Claude Code terminal: `/plugin install hon-reborn-modding --marketplace Niklason/hon-reborn-modding-skill`
 
 ## Manual install (if you prefer)
 Customize → Skills → **+** → Create skill → **Upload a skill**, and pick `hon-reborn-modding-skill.zip`. If your app has **Plugins** in the sidebar instead: Plugins → Add → Upload plugin, same zip. Then start a new chat in the desktop app and say "build me a HoN mod that …".
@@ -134,7 +147,7 @@ Read it, offer it to me as a skill I can save, then follow it right here in this
 3. กด **save** บนการ์ดสกิลที่ Claude แสดง ตอบคำถามตั้งค่าสั้น ๆ และอนุญาตสองโฟลเดอร์ที่มันขอ
 4. จากนั้นบอกได้เลยว่าอยากได้ม็อดอะไร: "สร้างม็อดที่ … ให้หน่อย"
 
-แค่นั้นเอง ครั้งแรกที่เปิด Claude จะแสดงหัวข้อสั้น ๆ "Before we start" ที่มีทุกอย่างด้านล่าง แล้วถามคำถามตั้งค่า เมื่อสกิลนี้มีเวอร์ชันใหม่ Claude จะบอกและเสนอให้บันทึกแบบเดียวกัน
+แค่นั้นเอง ครั้งแรกที่เปิด Claude จะแสดงหัวข้อสั้น ๆ "Before we start" ที่มีทุกอย่างด้านล่าง แล้วถามคำถามตั้งค่า **ไม่ต้องคอยเช็กอัปเดตเอง:** Claude จะตรวจให้ทุกครั้งที่เริ่มแชทใหม่และใช้สกิลนี้ โดยอ่านไฟล์สาธารณะเล็ก ๆ ที่นี่ (ไม่มีการส่งข้อมูลของคุณ) ถ้ามีเวอร์ชันใหม่ Claude จะบอกทันทีและเสนอให้แบบเดียวกัน แค่กดบันทึก (save)
 
 ถ้า Claude บอกว่าสร้างไฟล์ไม่ได้ ให้เปิด Settings → Capabilities → **Code execution and file creation** (แอปใหม่ ๆ เรียกว่า **Create and edit files**) แล้วส่งข้อความเดิมอีกครั้ง
 
@@ -188,6 +201,7 @@ Read it, offer it to me as a skill I can save, then follow it right here in this
 |---|---|
 | `skill/hon-reborn-modding-skill/SKILL.md` | สกิลทั้งหมดในไฟล์ข้อความไฟล์เดียว: กฎ ขั้นตอน การปล่อยขึ้น GitHub และโน้ตการทำม็อด อ่านก่อนใช้ได้ |
 | `hon-reborn-modding-skill.zip` | สกิลเดียวกันแบบ zip สำหรับอัปโหลดเอง |
+| `version.txt` | หมายเลขเวอร์ชันล่าสุด Claude อ่านไฟล์นี้เพื่อดูว่ามีอัปเดตหรือไม่ |
 | `GITHUB.md` | คู่มือปล่อยม็อดขึ้น GitHub แบบอัตโนมัติทีละขั้นตอน |
 | `tools/` | เครื่องมือตรวจม็อด (ไม่บังคับ แต่แนะนำอย่างยิ่ง) Claude ดาวน์โหลดให้ได้ รายละเอียด: [tools/README.md](tools/README.md) |
 
@@ -234,6 +248,15 @@ repo บน GitHub ฟรี ทำให้ผู้เล่นได้ **อ
 - **ห้ามโกง:** ไม่อ่านหน่วยความจำ ไม่แพตช์ .exe หรือ DLL ของเกม ไม่ใช้ข้อมูลที่เกมซ่อนจากผู้เล่น (เช่นศัตรูในหมอก)
 - **ไม่แก้ม็อดของคนอื่นถ้าคุณไม่ได้สั่ง** และให้เครดิตผู้สร้างเดิมเสมอ
 - **ไม่ลบไฟล์** เวอร์ชันเก่าย้ายไป `extensions\mods\old versions`
+
+### ติดตั้งเป็นปลั๊กอินแทน (ไม่บังคับ)
+สกิลเดียวกัน แต่มีเครื่องมือตรวจม็อดมาให้ด้วย เลือกวิธีนี้ **หรือ** วิธี "เริ่มเร็ว" อย่างใดอย่างหนึ่ง ไม่อย่างนั้น Claude จะมีสกิลซ้ำกันสองอัน
+1. ใน Claude เปิด **Plugins** (แอปเก่า: Customize → Plugins) → **Add** → **Add marketplace**
+2. ใส่ `Niklason/hon-reborn-modding-skill`
+3. ติดตั้ง **HoN Reborn Modding** ถ้าเคยบันทึกสกิลนี้ไว้แล้ว ให้ลบอันเก่าออก
+4. เริ่มแชทใหม่ในแอปเดสก์ท็อป แล้วบอกว่าอยากได้ม็อดอะไร
+
+**อัปเดต:** Claude จะบอกเมื่อมีเวอร์ชันใหม่ จากนั้นเปิดเมนู **⋮** ของ marketplace แล้วกด **Check for updates** จะเปิด **Sync automatically** ไว้ด้วยก็ได้ แต่มีคนรายงานว่ามันไม่ได้อัปเดตเองทุกครั้ง
 
 ### เครดิตและไลเซนส์
 สกิลและเครื่องมือตรวจม็อดโดย **Niklason** ไลเซนส์ MIT: ใช้ แก้ และแชร์ได้อิสระ แต่ให้คงเครดิตไว้ ม็อดของคุณเป็นของคุณ: Claude จะใส่ **ชื่อคุณ** เป็นผู้สร้าง

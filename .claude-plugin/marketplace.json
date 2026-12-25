@@ -1,0 +1,14 @@
+{
+  "name": "hon-reborn-modding",
+  "description": "Claude plugin for building Heroes of Newerth Reborn mods.",
+  "owner": {
+    "name": "Niklason"
+  },
+  "plugins": [
+    {
+      "name": "hon-reborn-modding",
+      "source": "./plugins/hon-reborn-modding",
+      "description": "Build, fix and check Heroes of Newerth Reborn .honmod mods with Claude. Checker tools included."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+skill=1.0.4
+tools=1.0.3
+new=Checks for updates by itself in every new chat; the checker tools catch more mistakes (repeated finds, capital letters in file names); advice for mods that survive game patches.

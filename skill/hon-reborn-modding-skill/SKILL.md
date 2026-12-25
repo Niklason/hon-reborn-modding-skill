@@ -5,12 +5,23 @@ description: Use when building, fixing or debugging Heroes of Newerth Reborn .ho
 
 # HoN Reborn modding skill
 
-Skill version: **1.0.3**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
+Skill version: **1.0.4**. Installed as: **single skill**. Lessons that each cost real test rounds. Read the "Modding notes" section at the end before writing engine-facing code.
 
-## Updates
-At most once a day (save the date as `last_update_check` in `settings.json`), fetch this skill's latest version from
-`https://raw.githubusercontent.com/Niklason/hon-reborn-modding-skill/main/skill/hon-reborn-modding-skill/SKILL.md`
-and compare its "Skill version" as a version number, part by part (1.0.1 is newer than 1.0, 1.10 is newer than 1.9). If it's newer, say so in one line at the end of a reply and offer the new version as a skill they can save (it replaces this one). Never interrupt the work for it.
+## Updates (always the first step, in every new chat)
+People don't check for updates themselves, so you do it. The first time this skill is used in a chat, before anything else, setup included:
+1. Read `https://raw.githubusercontent.com/Niklason/hon-reborn-modding-skill/main/version.txt` (with the shell, `curl -fsSL`, or else the web fetch tool). It is a public text file; nothing about the person is sent. It holds:
+   - `skill=` the newest version of this skill
+   - `tools=` the version in which the checker tools last changed
+   - `new=` what's new, in one line
+2. **Compare `skill=` with the "Skill version" above** as version numbers, part by part (1.0.1 is newer than 1.0, 1.10 is newer than 1.9).
+3. **Compare `tools=` with `tools_version` in `settings.json`,** if the tools are installed. No `tools_version` there means the tools are old.
+4. **Something is newer: say so at the top of your first reply, not at the end,** in one or two lines: which version they have, which is out, and the `new=` line.
+   - **Installed as "plugin"** (see the line above): don't offer a skill card, that would give them two copies. Tell them to open **Plugins** in Claude (older apps: Customize → Plugins), find the `hon-reborn-modding` marketplace, open its **⋮** menu and click **Check for updates**, then start a new chat. In the Claude Code terminal: `/plugin marketplace update hon-reborn-modding`. The checker tools come with it.
+   - **Installed as "single skill":** fetch the whole new file from `https://raw.githubusercontent.com/Niklason/hon-reborn-modding-skill/main/skill/hon-reborn-modding-skill/SKILL.md` and offer it, complete and unchanged, as a skill they can save. It replaces this one.
+   - **Tools:** ask whether to update them too. On a yes, get them again (see "Checker tools"), run the selftest and save the new `tools_version`.
+   - Then carry on with what they asked for. If they skip the update, don't ask again in this chat; the next new chat reminds them.
+5. **Nothing newer:** say nothing about it.
+6. **The file can't be read:** say in one short line that the update check didn't work, and carry on.
 
 ## First use: "Before we start" (do this before anything else)
 Look for the saved setup first: `<game folder>\hon-modding\settings.json`. If it exists and its folders are connected, skip to the rules. Otherwise start with this welcome, in the person's language, as one message with short headings. Don't ask anything yet.
@@ -28,6 +39,7 @@ Look for the saved setup first: `<game folder>\hon-modding\settings.json`. If it
   - **GitHub** (optional, can be set up later): free hosting for your released mods, so players get automatic updates through the mod manager.
 - **What works well, and what doesn't:** strong at new UI, HUD helpers, lobby helpers, saved data, fixing mods after patches and visual swaps with the game's own art. Weaker at pixel-perfect layout (I can't see your screen) and sounds. Not tried yet: avatars/skins with new art, map changes. Won't work: gameplay changes (they run on the server), mods other players must also install, anything using hidden information.
 - **Recommended model:** this skill was built and tested with **Claude Opus 5.5** at **High** effort. Lighter models or lower effort can work for small mods but make more mistakes in game files.
+- **Updates:** I check for a newer version of this skill and its tools at the start of every new chat, by reading a public file on GitHub (nothing about you is sent), and offer it when there is one.
 - **How testing works:** after every build you get numbered steps (close the client, open the mod manager, tick the new file, click Apply, start the client). During or after a game, just say "check the log" and I read it live.
 - **Safety:** no cheats, no game exe/DLL patching, nothing that uses information the game hides from players; other people's mods are only changed if you ask; files are never deleted, old builds are moved to `old versions`.
 
@@ -46,7 +58,7 @@ Then do the setup:
 5. **GitHub (recommended, can be skipped).** Explain in a few lines: putting released mods on GitHub is free, gives players automatic updates through the mod manager, and is a backup. Then ask whether to set it up now or later:
    - **Now:** they need a free GitHub account (they create it and sign in themselves; Claude never types passwords) and one public repo for their mods, e.g. `<name>-hon-mods`. Ask for the account name and repo name, walk them through the "Connecting" steps under "Publishing to GitHub", then test the automatic upload route once (see "Publishing to GitHub").
    - **Later:** fine. Tell them they can say "put <mod> on GitHub" any time a mod is ready.
-6. Create the folder `<game folder>\hon-modding` and save `settings.json` there: `{"author": "...", "game": "...", "documents": "...", "tools": "installed" or "later", "github": {"user": "...", "repo": "...", "upload": "..."} or "later", "private": [], "github_hinted": []}`. Never ask again unless a path stops working.
+6. Create the folder `<game folder>\hon-modding` and save `settings.json` there: `{"author": "...", "game": "...", "documents": "...", "tools": "installed" or "later", "tools_version": "...", "github": {"user": "...", "repo": "...", "upload": "..."} or "later", "private": [], "github_hinted": []}`. Never ask again unless a path stops working.
 
 If no folder tools exist in this session (plain chat), say once that the full workflow needs the Claude desktop app with folders connected, then help as a guide only.
 
@@ -54,9 +66,9 @@ If no folder tools exist in this session (plain chat), say once that the full wo
 Optional, highly recommended. Repo: https://github.com/Niklason/hon-reborn-modding-skill (folder `tools/`).
 
 **Getting them** (when the person asks, e.g. "get the checker tools"):
-1. Download every file in the repo's `tools/` folder (`honcheck.py`, `make_gamecache.py`, `logerrors.py`, `selftest.py`, `luac_p.c`, `game_lua_globals.txt`, `README.md`) into `<game>\hon-modding\tools\`. Get them only from that repo, nowhere else. Never download or run an .exe.
+1. **Installed as "plugin":** the files are already in the `tools` folder next to this SKILL.md; copy them into `<game>\hon-modding\tools\`. **Otherwise, or if that folder can't be read,** download every file in the repo's `tools/` folder (`honcheck.py`, `make_gamecache.py`, `logerrors.py`, `selftest.py`, `luac_p.c`, `game_lua_globals.txt`, `README.md`) into the same place. Get them only from that repo, nowhere else. Never download or run an .exe.
 2. **Python 3 is required.** Find where it runs: the shell on their computer if it has `python3` with `zstandard` (install it with pip if missing), otherwise Claude's own workspace with the needed files brought over. If neither has Python, tell them plainly that the tools need it and how to get it: install Python 3 from python.org/downloads, tick **Add python.exe to PATH**, then `pip install zstandard` (not needed on Python 3.14+). Never ask them to run other commands unless they want to.
-3. Build the cache with the selftest's extra files, then run `selftest.py`. Call the tools installed only when every test that ran passed (`N of N self-tests passed`, no `MISS`). Save `"tools": "installed"` in settings.json.
+3. Build the cache with the selftest's extra files, then run `selftest.py`. Call the tools installed only when every test that ran passed (`N of N self-tests passed`, no `MISS`). Save `"tools": "installed"` in settings.json, and `"tools_version"` = the `tools=` value from the repo's `version.txt`.
    - **Lua tests skipped** (e.g. `26 of 26 ... 4 skipped`) means `luac 5.1` and/or `lua-language-server` aren't in that shell. The tools are installed, but their Lua checks are off, and that matters: almost every HoN mod's logic is Lua, and one Lua mistake breaks the whole script or makes a feature silently do nothing, which otherwise only shows up after a full test round in the game. `luac` catches syntax errors (a missing `end`, a typo like `= =`); `lua-language-server` catches misspelled game functions, wrong argument counts and dead code. So recommend adding them, in a couple of lines with that reason, and ask first (official sources only, never an .exe):
      - **lua-language-server:** the Linux x64 release from github.com/LuaLS/lua-language-server/releases, unpacked into `tools\luals\` (honcheck finds `tools/luals/bin/lua-language-server` by itself).
      - **luac 5.1:** the shell's package manager (`lua5.1`, gives `luac5.1`) if it works there. Otherwise build the parse-only checker that ships in `tools\luac_p.c`: get the Lua 5.1 core files from Lua's official repo (github.com/lua/lua, tag `v5.1.1`; it has no `luac.c`, which is why `luac_p.c` exists), copy `luac_p.c` into that folder and build `tools\luac_p` with the command at the top of `luac_p.c` (needs `gcc`; if the shell has none, build it in Claude's own Linux workspace with `-static` added and copy the binary into `tools\`). honcheck and the selftest find `tools\luac_p` by themselves.
@@ -146,6 +158,7 @@ Most mods break on a patch because a find is too long: the game reformats a line
 - Keep every mod self-contained. Moving fragile code into another mod only makes that one break instead.
 
 ## Workflow
+0. The update check has been done in this chat (see "Updates"). If not, do it now.
 1. Check whether a mod for this already exists in their mods folder before building a new one.
 2. Pull the real game files, write the patch against them.
 3. Header: `application="Heroes of Newerth Reborn" appversion="*" mmversion="*"`, author from `settings.json`.
